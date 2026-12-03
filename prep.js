@@ -71,8 +71,10 @@
    * not summarizing it, and nor is saying what an article is mostly about;
    * point-of-view questions here ask how a character sees something, not
    * how the narrator's view colors events (only "who tells this story" names
-   * a skill); a tapped sentence that only finds a setting detail,
-   * does not practise its family's grade 5 skill.
+   * a skill); a tapped sentence that only finds a setting detail or an
+   * image the author uses does not practise its family's grade 5 skill. A
+   * word with several meanings is worked out from the sentences around it,
+   * which is the context skill (no question compares synonyms or antonyms).
    */
   var GRAPH_RULES = {
     b4: {
