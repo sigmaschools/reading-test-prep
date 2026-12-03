@@ -59,7 +59,6 @@
     { id: "reading.literary-craft.how-chapters-and-stanzas-fit", label: "Explain how chapters, scenes or stanzas fit together" },
     { id: "reading.literary-craft.simile-and-metaphor-in-context", label: "Interpret similes and metaphors in context" },
     { id: "reading.vocabulary.context-clues-in-grade-5-texts", label: "Use context to find a word's meaning" },
-    { id: "reading.vocabulary.synonyms-antonyms-homographs", label: "Use synonyms, antonyms and homographs to understand words" },
   ];
 
   /**
@@ -82,6 +81,7 @@
       "informational-key-ideas.sequence": "reading.informational-key-ideas.steps-and-order-in-a-process",
       "informational-craft.evidence": "reading.informational-craft.which-evidence-supports-which-point",
       "informational-craft.author-purpose": "reading.informational-craft.author-purpose-and-message",
+      "informational-craft.author-purpose/sentence": null,
       "informational-craft.text-structure": "reading.informational-craft.name-the-text-structure",
       "literary-key-ideas.theme": "reading.literary-key-ideas.theme-from-how-characters-respond",
       "literary-key-ideas.theme/poem": "reading.literary-key-ideas.theme-of-a-poem",
@@ -91,7 +91,7 @@
       "literary-craft.structure": "reading.literary-craft.how-chapters-and-stanzas-fit",
       "literary-craft.figurative-language": "reading.literary-craft.simile-and-metaphor-in-context",
       "vocabulary.context-clues": "reading.vocabulary.context-clues-in-grade-5-texts",
-      "vocabulary.multiple-meaning": "reading.vocabulary.synonyms-antonyms-homographs",
+      "vocabulary.multiple-meaning": "reading.vocabulary.context-clues-in-grade-5-texts",
     },
   };
 

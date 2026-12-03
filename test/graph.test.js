@@ -27,12 +27,16 @@ test("each band-4 question names a grade 5 graph skill of its own area, or none"
   // standards), what an article is mostly about (not a summary), everyday
   // prefixes and suffixes (the grade 5 skill is Greek and Latin roots), a
   // tapped setting detail, how a character sees something (not how the
-  // narrator's view colors events).
+  // narrator's view colors events), a tapped sentence that only finds an
+  // image the author uses.
   const left = b4.filter(({ it }) => P.graphSkill(BANK, it) === null).map(({ it }) => it.skill);
-  assert.deepStrictEqual([...new Set(left)].sort(), ["character", "main-idea", "plot", "point-of-view", "setting", "word-parts"]);
+  assert.deepStrictEqual([...new Set(left)].sort(), ["author-purpose", "character", "main-idea", "plot", "point-of-view", "setting", "word-parts"]);
   for (const { it } of b4) {
     if (it.skill === "main-idea") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
     if (it.skill === "point-of-view" && !/who tells this story|how this story is told/.test(it.prompt || "")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+    if (it.skill === "author-purpose" && it.format === "sentence") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+    // A word with several meanings is worked out from the sentences around it: the context skill.
+    if (it.skill === "multiple-meaning") assert.strictEqual(P.graphSkill(BANK, it), "reading.vocabulary.context-clues-in-grade-5-texts", it.id);
     if (it.skill === "word-parts") assert.strictEqual(P.graphSkill(BANK, it), null, `${it.id}: ${it.prompt}`);
     if (/in order/.test(it.prompt || "") && it.area === "literary-key-ideas") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
   }
