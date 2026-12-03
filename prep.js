@@ -83,21 +83,41 @@
     }
   }
 
+  /** A typical reading level for a grade ("K" to "12"), or null. */
+  function gradeLexile(grade) {
+    if (typeof grade === "number" && grade % 1 === 0) grade = String(grade);
+    if (typeof grade !== "string") return null;
+    var t = grade.trim();
+    if (t === "K") return 300;
+    return /^[0-9]{1,2}$/.test(t) ? 300 + 120 * Number(t) : null;
+  }
+
   /**
-   * The band a student starts in: from the reading level the reading app
-   * reported, else from grade, else the middle band.
+   * The band a student starts in: from where Compass placed them in reading
+   * by an outside test or its diagnostic (profile.placements), else from the
+   * reading level the reading app reported, else from their grade, else the
+   * middle band. A placement that only repeats the grade an adult gave does
+   * not beat a measured reading level.
    */
   function startBand(bank, profile) {
     var bands = bank.bands;
     var lexile = null;
+    // Compass sends one placement a subject; the first reading one counts.
+    var placements = profile && Array.isArray(profile.placements) ? profile.placements : [];
+    for (var p = 0; p < placements.length; p++) {
+      var pl = placements[p];
+      if (pl && pl.subject === "reading" && (pl.source === "test" || pl.source === "diagnostic")) {
+        lexile = gradeLexile(pl.grade);
+        break;
+      }
+    }
     var levels = (profile && profile.levels) || [];
+    var measured = null;
     for (var i = 0; i < levels.length; i++) {
-      if (levels[i].scale === "lexile" && levels[i].subject === "reading") lexile = levels[i].value;
+      if (levels[i].scale === "lexile" && levels[i].subject === "reading") measured = levels[i].value;
     }
-    if (lexile === null && profile && profile.grade) {
-      var g = profile.grade === "K" ? 0 : Number(profile.grade);
-      if (g >= 0) lexile = 300 + 120 * g; // a typical level for the grade
-    }
+    if (lexile === null) lexile = measured;
+    if (lexile === null && profile && profile.grade) lexile = gradeLexile(profile.grade);
     if (lexile === null) return bands[Math.floor(bands.length / 2)].id;
     for (var j = 0; j < bands.length; j++) {
       if (lexile < bands[j].to) return bands[j].id;
