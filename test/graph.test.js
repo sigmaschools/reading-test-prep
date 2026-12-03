@@ -24,16 +24,19 @@ test("each band-4 question names a grade 5 graph skill of its own area, or none"
     assert.ok(P.GRAPH_SKILLS.some((g) => g.id === id), `${it.id}: ${id} is not in the list`);
   }
   // Left out, not forced: one character's traits and plot (grade 3 and 4
-  // standards), everyday prefixes and suffixes (the grade 5 skill is Greek and
-  // Latin roots), a tapped setting detail, a point-of-view question that asks
-  // for a comparison.
+  // standards), what an article is mostly about (not a summary), everyday
+  // prefixes and suffixes (the grade 5 skill is Greek and Latin roots), a
+  // tapped setting detail, how a character sees something (not how the
+  // narrator's view colors events).
   const left = b4.filter(({ it }) => P.graphSkill(BANK, it) === null).map(({ it }) => it.skill);
-  assert.deepStrictEqual([...new Set(left)].sort(), ["character", "plot", "point-of-view", "setting", "word-parts"]);
+  assert.deepStrictEqual([...new Set(left)].sort(), ["character", "main-idea", "plot", "point-of-view", "setting", "word-parts"]);
   for (const { it } of b4) {
+    if (it.skill === "main-idea") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+    if (it.skill === "point-of-view" && !/who tells this story|how this story is told/.test(it.prompt || "")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
     if (it.skill === "word-parts") assert.strictEqual(P.graphSkill(BANK, it), null, `${it.id}: ${it.prompt}`);
     if (/in order/.test(it.prompt || "") && it.area === "literary-key-ideas") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
   }
-  assert.ok(named / b4.length > 0.7, `${named} of ${b4.length}`);
+  assert.ok(named / b4.length > 0.6, `${named} of ${b4.length}`);
 });
 
 test("other bands name no graph skill until the graph has their grade", () => {
@@ -51,7 +54,7 @@ test("a poem's lesson is the poem theme skill; a story's is the theme from how c
 test("the graph group: mastered after right first tries on three days, a miss starts it again", () => {
   const r = P.newRecord();
   r.b = "b4";
-  const it = all.find((x) => x.band === "b4" && x.it.skill === "main-idea").it;
+  const it = all.find((x) => x.band === "b4" && x.it.skill === "key-details").it;
   const id = P.graphSkill(BANK, it);
   const item = () => {
     const g = P.mastery(r, BANK).groups.find((g) => g.items.some((i) => i.skill));
@@ -85,7 +88,7 @@ test("the chart stays inside the report's limits and names each graph skill once
 });
 
 test("an old record without graph skills, or a broken one, never stops a session", () => {
-  const it = all.find((x) => x.band === "b4" && x.it.skill === "main-idea").it;
+  const it = all.find((x) => x.band === "b4" && x.it.skill === "key-details").it;
   const old = { v: 1, b: "b4", f: [], s: {}, p: [], n: 3, m: [], t: null, h: {}, d: null };
   for (const g of [undefined, null, "x", [1, 2], 7, { 0: ["a", null] }]) {
     const text = JSON.stringify(g === undefined ? old : { ...old, g });

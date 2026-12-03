@@ -46,7 +46,6 @@
    * student starts in, so only band 4 questions name one (`graphSkill`).
    */
   var GRAPH_SKILLS = [
-    { id: "reading.informational-key-ideas.summarize-nonfiction", label: "Choose or write a summary of a nonfiction text" },
     { id: "reading.informational-key-ideas.find-the-detail-that-answers", label: "Find the detail in a nonfiction text that answers a question" },
     { id: "reading.informational-key-ideas.cause-and-effect-chains", label: "Explain a chain of causes and effects" },
     { id: "reading.informational-key-ideas.steps-and-order-in-a-process", label: "Follow the steps and order in a process" },
@@ -56,7 +55,6 @@
     { id: "reading.literary-key-ideas.theme-from-how-characters-respond", label: "Find a theme from how characters face a challenge" },
     { id: "reading.literary-key-ideas.theme-of-a-poem", label: "Find the theme of a poem" },
     { id: "reading.literary-key-ideas.setting-shapes-the-plot", label: "Explain how the setting shapes the plot" },
-    { id: "reading.literary-craft.point-of-view-shapes-events", label: "Explain how a narrator's view colors events" },
     { id: "reading.literary-craft.first-or-third-person", label: "Tell first-person from third-person narration" },
     { id: "reading.literary-craft.how-chapters-and-stanzas-fit", label: "Explain how chapters, scenes or stanzas fit together" },
     { id: "reading.literary-craft.simile-and-metaphor-in-context", label: "Interpret similes and metaphors in context" },
@@ -71,13 +69,14 @@
    * that ask why, practise grade 3 and 4 standards the graph does not hold yet;
    * word parts here are everyday prefixes and suffixes, not the Greek and
    * Latin roots of the grade 5 skill; putting a story's events in order is
-   * not summarizing it; a tapped sentence that only finds a setting detail,
-   * or a point-of-view question asking for a comparison, does not practise
-   * its family's grade 5 skill.
+   * not summarizing it, and nor is saying what an article is mostly about;
+   * point-of-view questions here ask how a character sees something, not
+   * how the narrator's view colors events (only "who tells this story" names
+   * a skill); a tapped sentence that only finds a setting detail,
+   * does not practise its family's grade 5 skill.
    */
   var GRAPH_RULES = {
     b4: {
-      "informational-key-ideas.main-idea": "reading.informational-key-ideas.summarize-nonfiction",
       "informational-key-ideas.key-details": "reading.informational-key-ideas.find-the-detail-that-answers",
       "informational-key-ideas.cause-effect": "reading.informational-key-ideas.cause-and-effect-chains",
       "informational-key-ideas.sequence": "reading.informational-key-ideas.steps-and-order-in-a-process",
@@ -88,8 +87,6 @@
       "literary-key-ideas.theme/poem": "reading.literary-key-ideas.theme-of-a-poem",
       "literary-key-ideas.setting": "reading.literary-key-ideas.setting-shapes-the-plot",
       "literary-key-ideas.setting/sentence": null,
-      "literary-craft.point-of-view": "reading.literary-craft.point-of-view-shapes-events",
-      "literary-craft.point-of-view/sentence": null,
       "literary-craft.point-of-view/narrator": "reading.literary-craft.first-or-third-person",
       "literary-craft.structure": "reading.literary-craft.how-chapters-and-stanzas-fit",
       "literary-craft.figurative-language": "reading.literary-craft.simile-and-metaphor-in-context",
