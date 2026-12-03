@@ -85,8 +85,11 @@
 
   /** A typical reading level for a grade ("K" to "12"), or null. */
   function gradeLexile(grade) {
-    var g = grade === "K" ? 0 : Number(grade);
-    return grade && g >= 0 ? 300 + 120 * g : null;
+    if (typeof grade === "number" && grade % 1 === 0) grade = String(grade);
+    if (typeof grade !== "string") return null;
+    var t = grade.trim();
+    if (t === "K") return 300;
+    return /^[0-9]{1,2}$/.test(t) ? 300 + 120 * Number(t) : null;
   }
 
   /**
@@ -99,10 +102,14 @@
   function startBand(bank, profile) {
     var bands = bank.bands;
     var lexile = null;
-    var placements = (profile && profile.placements) || [];
+    // Compass sends one placement a subject; the first reading one counts.
+    var placements = profile && Array.isArray(profile.placements) ? profile.placements : [];
     for (var p = 0; p < placements.length; p++) {
       var pl = placements[p];
-      if (pl.subject === "reading" && (pl.source === "test" || pl.source === "diagnostic")) lexile = gradeLexile(pl.grade);
+      if (pl && pl.subject === "reading" && (pl.source === "test" || pl.source === "diagnostic")) {
+        lexile = gradeLexile(pl.grade);
+        break;
+      }
     }
     var levels = (profile && profile.levels) || [];
     var measured = null;

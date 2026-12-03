@@ -33,13 +33,26 @@ test("the band starts from the reading level, then from grade", () => {
 test("a reading placement from a test or the diagnostic comes first; one from the grade does not beat a measured level", () => {
   const lexile = [{ subject: "reading", scale: "lexile", value: 620 }];
   const placed = (source, grade) => [{ subject: "reading", grade, source }];
-  // MAP placed this grade 5 student at grade 3: start where the test says.
+  // An outside test placed this grade 5 student at grade 3: start where the test says.
   assert.strictEqual(P.startBand(B, { grade: "5", levels: lexile, placements: placed("test", "3") }), P.startBand(B, { grade: "3", levels: [] }));
   assert.strictEqual(P.startBand(B, { grade: "5", levels: [], placements: placed("diagnostic", "7") }), P.startBand(B, { grade: "7", levels: [] }));
   // Placed only by the grade an adult gave: the reading app's measured level wins.
   assert.strictEqual(P.startBand(B, { grade: "5", levels: lexile, placements: placed("grade", "5") }), "b2");
   // A math placement says nothing about reading.
   assert.strictEqual(P.startBand(B, { grade: "5", levels: [], placements: [{ subject: "math", grade: "2", source: "test" }] }), "b4");
+});
+
+test("a malformed placement or grade never breaks the start, and falls through to the next source", () => {
+  for (const placements of [[null], { length: 3 }, "reading", [{ subject: "reading", source: "test", grade: " " }], [{ subject: "reading", source: "test", grade: [] }], [{ subject: "reading", source: "test", grade: "1e3" }]]) {
+    assert.strictEqual(P.startBand(B, { grade: "5", levels: [], placements }), "b4", JSON.stringify(placements));
+  }
+  for (const grade of [" ", [], "1e3", "-1", "HS", {}]) {
+    assert.strictEqual(P.startBand(B, { grade, levels: [] }), P.startBand(B, {}), JSON.stringify(grade));
+  }
+  // A whole number grade reads as that grade; the first reading placement counts.
+  assert.strictEqual(P.startBand(B, { grade: 5, levels: [] }), "b4");
+  const two = [{ subject: "reading", source: "test", grade: "3" }, { subject: "reading", source: "test", grade: "7" }];
+  assert.strictEqual(P.startBand(B, { grade: "8", levels: [], placements: two }), P.startBand(B, { grade: "3", levels: [] }));
 });
 
 test("every format checks right and wrong answers", () => {
