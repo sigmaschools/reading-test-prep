@@ -43,7 +43,7 @@ If a session is interrupted, it resumes where it stopped the same day; it is sav
 
 ## Difficulty and spacing
 
-- Six level bands on the approximate Lexile scale. The start band comes from the reading level the reading app reports in the Compass profile, else from grade.
+- Six level bands on the approximate Lexile scale. The start band comes from where Compass placed the student in reading by an outside test or its diagnostic (`placements` in the profile), else from the reading level the reading app reports in the profile, else from grade. A placement that only repeats the grade an adult gave does not beat a measured reading level. Only the first session reads it: after that the band moves by results.
 - After each session the band moves up at 95% or more right first time and down below 60%, aiming at about 80 to 85% first-try.
 - A missed skill comes back next session, then a week later, then three weeks later; a miss starts it over.
 - The staging Test Learner, and no one else, gets a small Level switch (Easier, Middle, Harder: the bands that have passages) in a slim row at the top of every screen but the end screen, and no once-a-day limit. A tap drops the unfinished session and starts a fresh one at that level, which stays the learner's level. This lets the owner judge each level's difficulty in one sitting; a real student's level moves only by results. The check is the learner id in the Compass profile (`Prep.canPickLevel`).

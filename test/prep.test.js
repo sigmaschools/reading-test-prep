@@ -30,6 +30,18 @@ test("the band starts from the reading level, then from grade", () => {
   assert.strictEqual(P.startBand(B, { grade: "5", levels: [] }), "b4");
 });
 
+test("a reading placement from a test or the diagnostic comes first; one from the grade does not beat a measured level", () => {
+  const lexile = [{ subject: "reading", scale: "lexile", value: 620 }];
+  const placed = (source, grade) => [{ subject: "reading", grade, source }];
+  // MAP placed this grade 5 student at grade 3: start where the test says.
+  assert.strictEqual(P.startBand(B, { grade: "5", levels: lexile, placements: placed("test", "3") }), P.startBand(B, { grade: "3", levels: [] }));
+  assert.strictEqual(P.startBand(B, { grade: "5", levels: [], placements: placed("diagnostic", "7") }), P.startBand(B, { grade: "7", levels: [] }));
+  // Placed only by the grade an adult gave: the reading app's measured level wins.
+  assert.strictEqual(P.startBand(B, { grade: "5", levels: lexile, placements: placed("grade", "5") }), "b2");
+  // A math placement says nothing about reading.
+  assert.strictEqual(P.startBand(B, { grade: "5", levels: [], placements: [{ subject: "math", grade: "2", source: "test" }] }), "b4");
+});
+
 test("every format checks right and wrong answers", () => {
   const it = (id) => P.findItem(B, id);
   assert.ok(P.check(it("q-0001-1"), 0).correct);
