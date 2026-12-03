@@ -85,7 +85,7 @@
     visitStart = now;
     record.t = session;
     compass.saveState(JSON.stringify(record));
-    writeMastery(Prep.mastery(record));
+    writeMastery(Prep.mastery(record, bank));
   }
 
   // ---------- intro ----------
@@ -610,7 +610,7 @@
       answer: describe(q.item, q.firstAnswer),
       proofTaps: q.proofTaps,
     };
-    Prep.recordAnswer(record, q.item, q.first, today);
+    Prep.recordAnswer(record, q.item, q.first, today, bank);
     session.pending = null;
     session.at += 1;
     save();
@@ -676,7 +676,7 @@
       items: items,
     });
     compass.saveState(JSON.stringify(record));
-    writeMastery(Prep.mastery(record));
+    writeMastery(Prep.mastery(record, bank));
     show("finished");
   }
 
