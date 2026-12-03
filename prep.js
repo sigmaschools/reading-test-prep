@@ -38,6 +38,87 @@
     { id: "vocabulary", name: "Vocabulary", skills: ["context-clues", "word-parts", "multiple-meaning"] },
   ];
 
+  /**
+   * The skills of Compass's reading skill graph these questions practise, in a
+   * fixed order: the record keeps each by its place here, so only ever add to
+   * the end, and keep a skill no rule names any more, so the places hold.
+   * Labels are the graph's own names. Only grade 5 is in the graph yet, and band 4 is the band a grade 5
+   * student starts in, so only band 4 questions name one (`graphSkill`).
+   */
+  var GRAPH_SKILLS = [
+    { id: "reading.informational-key-ideas.find-the-detail-that-answers", label: "Find the detail in a nonfiction text that answers a question" },
+    { id: "reading.informational-key-ideas.cause-and-effect-chains", label: "Explain a chain of causes and effects" },
+    { id: "reading.informational-key-ideas.steps-and-order-in-a-process", label: "Follow the steps and order in a process" },
+    { id: "reading.informational-craft.which-evidence-supports-which-point", label: "Match an author's reasons and evidence to each point" },
+    { id: "reading.informational-craft.author-purpose-and-message", label: "Explain an author's purpose and message" },
+    { id: "reading.informational-craft.name-the-text-structure", label: "Name how a nonfiction text is organized" },
+    { id: "reading.literary-key-ideas.theme-from-how-characters-respond", label: "Find a theme from how characters face a challenge" },
+    { id: "reading.literary-key-ideas.theme-of-a-poem", label: "Find the theme of a poem" },
+    { id: "reading.literary-key-ideas.setting-shapes-the-plot", label: "Explain how the setting shapes the plot" },
+    { id: "reading.literary-craft.first-or-third-person", label: "Tell first-person from third-person narration" },
+    { id: "reading.literary-craft.how-chapters-and-stanzas-fit", label: "Explain how chapters, scenes or stanzas fit together" },
+    { id: "reading.literary-craft.simile-and-metaphor-in-context", label: "Interpret similes and metaphors in context" },
+    { id: "reading.vocabulary.context-clues-in-grade-5-texts", label: "Use context to find a word's meaning" },
+  ];
+
+  /**
+   * Band 4's questions by area and skill, then by the passage's genre or the
+   * question's format where that decides it. A key with no entry names no
+   * graph skill: questions on one character's traits, and plot questions
+   * that ask why, practise grade 3 and 4 standards the graph does not hold yet;
+   * word parts here are everyday prefixes and suffixes, not the Greek and
+   * Latin roots of the grade 5 skill; putting a story's events in order is
+   * not summarizing it, and nor is saying what an article is mostly about;
+   * point-of-view questions here ask how a character sees something, not
+   * how the narrator's view colors events (only "who tells this story" names
+   * a skill); a tapped sentence that only finds a setting detail or an
+   * image the author uses does not practise its family's grade 5 skill. A
+   * word with several meanings is worked out from the sentences around it,
+   * which is the context skill (no question compares synonyms or antonyms).
+   */
+  var GRAPH_RULES = {
+    b4: {
+      "informational-key-ideas.key-details": "reading.informational-key-ideas.find-the-detail-that-answers",
+      "informational-key-ideas.cause-effect": "reading.informational-key-ideas.cause-and-effect-chains",
+      "informational-key-ideas.sequence": "reading.informational-key-ideas.steps-and-order-in-a-process",
+      "informational-craft.evidence": "reading.informational-craft.which-evidence-supports-which-point",
+      "informational-craft.author-purpose": "reading.informational-craft.author-purpose-and-message",
+      "informational-craft.author-purpose/sentence": null,
+      "informational-craft.text-structure": "reading.informational-craft.name-the-text-structure",
+      "literary-key-ideas.theme": "reading.literary-key-ideas.theme-from-how-characters-respond",
+      "literary-key-ideas.theme/poem": "reading.literary-key-ideas.theme-of-a-poem",
+      "literary-key-ideas.setting": "reading.literary-key-ideas.setting-shapes-the-plot",
+      "literary-key-ideas.setting/sentence": null,
+      "literary-craft.point-of-view/narrator": "reading.literary-craft.first-or-third-person",
+      "literary-craft.structure": "reading.literary-craft.how-chapters-and-stanzas-fit",
+      "literary-craft.figurative-language": "reading.literary-craft.simile-and-metaphor-in-context",
+      "vocabulary.context-clues": "reading.vocabulary.context-clues-in-grade-5-texts",
+      "vocabulary.multiple-meaning": "reading.vocabulary.context-clues-in-grade-5-texts",
+    },
+  };
+
+  /** The passage a question belongs to, or null for a word question. */
+  function passageOf(bank, item) {
+    for (var i = 0; i < bank.passages.length; i++) {
+      if (bank.passages[i].items.indexOf(item) >= 0) return bank.passages[i];
+    }
+    return null;
+  }
+
+  /** The graph skill a question practises, or null. */
+  function graphSkill(bank, item) {
+    if (!bank || !item) return null;
+    var passage = passageOf(bank, item);
+    var rules = GRAPH_RULES[passage ? passage.band : item.band];
+    if (!rules) return null;
+    var key = item.area + "." + item.skill;
+    var narrator = /who tells this story|how this story is told/.test(item.prompt || "");
+    var tries = [narrator ? key + "/narrator" : null, passage ? key + "/" + passage.genre : null, key + "/" + item.format, key];
+    // A rule of null says the questions of that kind name no graph skill.
+    for (var i = 0; i < tries.length; i++) if (tries[i] && tries[i] in rules) return rules[tries[i]];
+    return null;
+  }
+
   /** Days until a missed skill comes back, after each miss: next session, then a week, then three weeks. */
   var RETURN_DAYS = [1, 7, 21];
 
@@ -66,7 +147,8 @@
     // m: formats missed last session; t: today's unfinished session.
     // h: skill id -> [days with a right first try since the last miss, last such day].
     // d: the last day a session was finished.
-    return { v: 1, b: null, f: [], s: {}, p: [], n: 0, m: [], t: null, h: {}, d: null };
+    // g: as h, for graph skills, keyed by their place in GRAPH_SKILLS.
+    return { v: 1, b: null, f: [], s: {}, p: [], n: 0, m: [], t: null, h: {}, d: null, g: {} };
   }
 
   /** The record from `compass_state`, or a new one when it is missing or unreadable. */
@@ -77,6 +159,7 @@
       if (!r || r.v !== 1) return newRecord();
       var base = newRecord();
       for (var k in base) if (!(k in r)) r[k] = base[k];
+      if (!r.g || typeof r.g !== "object" || Array.isArray(r.g)) r.g = {};
       return r;
     } catch (e) {
       return newRecord();
@@ -415,7 +498,15 @@
    * Record one finished question in the student's record. `first` is whether
    * the first try was right; `rapid` whether it came faster than reading allows.
    */
-  function recordAnswer(record, item, first, today) {
+  function recordAnswer(record, item, first, today, bank) {
+    var gi = GRAPH_SKILLS.map(function (g) { return g.id; }).indexOf(graphSkill(bank, item));
+    if (gi >= 0) {
+      if (!record.g || typeof record.g !== "object" || Array.isArray(record.g)) record.g = {};
+      var g = record.g[gi];
+      if (!Array.isArray(g) || typeof g[0] !== "number" || typeof g[1] !== "string") g = [0, ""];
+      if (!first) record.g[gi] = [0, today];
+      else if (g[1] !== today) record.g[gi] = [g[0] + 1, today];
+    }
     var id = skillId(item);
     var s = record.s[id];
     var h = record.h[id] || [0, ""];
@@ -473,11 +564,8 @@
    * A skill is "mastered" only after first-try right answers on three
    * different days with no miss since; one session never proves it.
    */
-  function mastery(record) {
-    return {
-      title: "Reading test practice",
-      subject: "reading",
-      groups: AREAS.map(function (a) {
+  function mastery(record, bank) {
+    var groups = AREAS.map(function (a) {
         return {
           name: a.name,
           items: a.skills.map(function (s) {
@@ -492,8 +580,23 @@
             return { label: s.replace(/-/g, " "), stage: stage };
           }),
         };
-      }),
-    };
+    });
+    // The graph skills, each named by its id so Compass counts its stage on
+    // the student's skill graph. The same rule as above: three days with a
+    // right first try and no miss since.
+    var met = record.g && typeof record.g === "object" && Object.keys(record.g).length > 0;
+    if (bank && (met || record.b === "b4")) {
+      groups.push({
+        name: "Grade 5 skills",
+        items: GRAPH_SKILLS.map(function (g, i) {
+          var h = met ? record.g[i] : null;
+          if (h && (!Array.isArray(h) || typeof h[0] !== "number")) h = null;
+          var stage = !h ? "unseen" : h[0] === 0 ? "learning" : h[0] >= 3 ? "mastered" : "fluent";
+          return { label: g.label, skill: g.id, stage: stage };
+        }),
+      });
+    }
+    return { title: "Reading test practice", subject: "reading", groups: groups };
   }
 
   /**
@@ -535,6 +638,8 @@
     check: check,
     minSeconds: minSeconds,
     recordAnswer: recordAnswer,
+    graphSkill: graphSkill,
+    GRAPH_SKILLS: GRAPH_SKILLS,
     finishSession: finishSession,
     mastery: mastery,
     skillId: skillId,
