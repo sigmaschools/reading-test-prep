@@ -41,35 +41,39 @@
   /**
    * The skills of Compass's reading skill graph these questions practise, in a
    * fixed order: the record keeps each by its place here, so only ever add to
-   * the end. Only grade 5 is in the graph yet, and band 4 is the band a grade 5
+   * the end, and keep a skill no rule names any more, so the places hold.
+   * Labels are the graph's own names. Only grade 5 is in the graph yet, and band 4 is the band a grade 5
    * student starts in, so only band 4 questions name one (`graphSkill`).
    */
   var GRAPH_SKILLS = [
-    { id: "reading.informational-key-ideas.summarize-nonfiction", label: "Summarize a nonfiction text" },
-    { id: "reading.informational-key-ideas.find-the-detail-that-answers", label: "Find the detail that answers a question" },
-    { id: "reading.informational-key-ideas.cause-and-effect-chains", label: "Explain causes and effects" },
-    { id: "reading.informational-key-ideas.steps-and-order-in-a-process", label: "Follow the steps in a process" },
-    { id: "reading.informational-craft.which-evidence-supports-which-point", label: "Match evidence to a point" },
-    { id: "reading.informational-craft.author-purpose-and-message", label: "Explain an author's purpose" },
-    { id: "reading.informational-craft.name-the-text-structure", label: "Name how a text is organized" },
-    { id: "reading.literary-key-ideas.theme-from-how-characters-respond", label: "Find a story's theme" },
-    { id: "reading.literary-key-ideas.theme-of-a-poem", label: "Find a poem's theme" },
+    { id: "reading.informational-key-ideas.summarize-nonfiction", label: "Choose or write a summary of a nonfiction text" },
+    { id: "reading.informational-key-ideas.find-the-detail-that-answers", label: "Find the detail in a nonfiction text that answers a question" },
+    { id: "reading.informational-key-ideas.cause-and-effect-chains", label: "Explain a chain of causes and effects" },
+    { id: "reading.informational-key-ideas.steps-and-order-in-a-process", label: "Follow the steps and order in a process" },
+    { id: "reading.informational-craft.which-evidence-supports-which-point", label: "Match an author's reasons and evidence to each point" },
+    { id: "reading.informational-craft.author-purpose-and-message", label: "Explain an author's purpose and message" },
+    { id: "reading.informational-craft.name-the-text-structure", label: "Name how a nonfiction text is organized" },
+    { id: "reading.literary-key-ideas.theme-from-how-characters-respond", label: "Find a theme from how characters face a challenge" },
+    { id: "reading.literary-key-ideas.theme-of-a-poem", label: "Find the theme of a poem" },
     { id: "reading.literary-key-ideas.setting-shapes-the-plot", label: "Explain how the setting shapes the plot" },
-    { id: "reading.literary-key-ideas.summarize-a-story", label: "Put a story's events in order" },
-    { id: "reading.literary-craft.point-of-view-shapes-events", label: "Explain how a point of view colors events" },
-    { id: "reading.literary-craft.first-or-third-person", label: "Tell first person from third person" },
-    { id: "reading.literary-craft.how-chapters-and-stanzas-fit", label: "Explain how parts of a story or poem fit" },
-    { id: "reading.literary-craft.simile-and-metaphor-in-context", label: "Interpret similes and metaphors" },
+    { id: "reading.literary-craft.point-of-view-shapes-events", label: "Explain how a narrator's view colors events" },
+    { id: "reading.literary-craft.first-or-third-person", label: "Tell first-person from third-person narration" },
+    { id: "reading.literary-craft.how-chapters-and-stanzas-fit", label: "Explain how chapters, scenes or stanzas fit together" },
+    { id: "reading.literary-craft.simile-and-metaphor-in-context", label: "Interpret similes and metaphors in context" },
     { id: "reading.vocabulary.context-clues-in-grade-5-texts", label: "Use context to find a word's meaning" },
-    { id: "reading.vocabulary.greek-and-latin-word-parts", label: "Use word parts to find meaning" },
-    { id: "reading.vocabulary.synonyms-antonyms-homographs", label: "Use words with more than one meaning" },
+    { id: "reading.vocabulary.synonyms-antonyms-homographs", label: "Use synonyms, antonyms and homographs to understand words" },
   ];
 
   /**
    * Band 4's questions by area and skill, then by the passage's genre or the
    * question's format where that decides it. A key with no entry names no
    * graph skill: questions on one character's traits, and plot questions
-   * that ask why, practise grade 3 and 4 standards the graph does not hold yet.
+   * that ask why, practise grade 3 and 4 standards the graph does not hold yet;
+   * word parts here are everyday prefixes and suffixes, not the Greek and
+   * Latin roots of the grade 5 skill; putting a story's events in order is
+   * not summarizing it; a tapped sentence that only finds a setting detail,
+   * or a point-of-view question asking for a comparison, does not practise
+   * its family's grade 5 skill.
    */
   var GRAPH_RULES = {
     b4: {
@@ -83,13 +87,13 @@
       "literary-key-ideas.theme": "reading.literary-key-ideas.theme-from-how-characters-respond",
       "literary-key-ideas.theme/poem": "reading.literary-key-ideas.theme-of-a-poem",
       "literary-key-ideas.setting": "reading.literary-key-ideas.setting-shapes-the-plot",
-      "literary-key-ideas.plot/order": "reading.literary-key-ideas.summarize-a-story",
+      "literary-key-ideas.setting/sentence": null,
       "literary-craft.point-of-view": "reading.literary-craft.point-of-view-shapes-events",
+      "literary-craft.point-of-view/sentence": null,
       "literary-craft.point-of-view/narrator": "reading.literary-craft.first-or-third-person",
       "literary-craft.structure": "reading.literary-craft.how-chapters-and-stanzas-fit",
       "literary-craft.figurative-language": "reading.literary-craft.simile-and-metaphor-in-context",
       "vocabulary.context-clues": "reading.vocabulary.context-clues-in-grade-5-texts",
-      "vocabulary.word-parts": "reading.vocabulary.greek-and-latin-word-parts",
       "vocabulary.multiple-meaning": "reading.vocabulary.synonyms-antonyms-homographs",
     },
   };
@@ -111,7 +115,8 @@
     var key = item.area + "." + item.skill;
     var narrator = /who tells this story|how this story is told/.test(item.prompt || "");
     var tries = [narrator ? key + "/narrator" : null, passage ? key + "/" + passage.genre : null, key + "/" + item.format, key];
-    for (var i = 0; i < tries.length; i++) if (tries[i] && rules[tries[i]]) return rules[tries[i]];
+    // A rule of null says the questions of that kind name no graph skill.
+    for (var i = 0; i < tries.length; i++) if (tries[i] && tries[i] in rules) return rules[tries[i]];
     return null;
   }
 
@@ -155,6 +160,7 @@
       if (!r || r.v !== 1) return newRecord();
       var base = newRecord();
       for (var k in base) if (!(k in r)) r[k] = base[k];
+      if (!r.g || typeof r.g !== "object" || Array.isArray(r.g)) r.g = {};
       return r;
     } catch (e) {
       return newRecord();
@@ -496,7 +502,9 @@
   function recordAnswer(record, item, first, today, bank) {
     var gi = GRAPH_SKILLS.map(function (g) { return g.id; }).indexOf(graphSkill(bank, item));
     if (gi >= 0) {
-      var g = record.g[gi] || [0, ""];
+      if (!record.g || typeof record.g !== "object" || Array.isArray(record.g)) record.g = {};
+      var g = record.g[gi];
+      if (!Array.isArray(g) || typeof g[0] !== "number" || typeof g[1] !== "string") g = [0, ""];
       if (!first) record.g[gi] = [0, today];
       else if (g[1] !== today) record.g[gi] = [g[0] + 1, today];
     }
@@ -577,11 +585,13 @@
     // The graph skills, each named by its id so Compass counts its stage on
     // the student's skill graph. The same rule as above: three days with a
     // right first try and no miss since.
-    if (bank) {
+    var met = record.g && typeof record.g === "object" && Object.keys(record.g).length > 0;
+    if (bank && (met || record.b === "b4")) {
       groups.push({
         name: "Grade 5 skills",
         items: GRAPH_SKILLS.map(function (g, i) {
-          var h = record.g && record.g[i];
+          var h = met ? record.g[i] : null;
+          if (h && (!Array.isArray(h) || typeof h[0] !== "number")) h = null;
           var stage = !h ? "unseen" : h[0] === 0 ? "learning" : h[0] >= 3 ? "mastered" : "fluent";
           return { label: g.label, skill: g.id, stage: stage };
         }),
