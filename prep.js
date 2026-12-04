@@ -180,6 +180,16 @@
   /** The band whose questions name a grade's graph skills. */
   var GRADE_BANDS = { 4: "b3", 5: "b4", 6: "b5" };
 
+  /**
+   * The lowest Lexile measure of each grade's text: the Common Core text
+   * measures ("Lexile Measures and Grade Levels", MetaMetrics, Table 1, row
+   * "2012 CCSS Text Measures", citing CCSS for ELA Appendix A; read 4 Dec
+   * 2026). A question on a passage below its skill's grade practises the
+   * skill on easier text than the standard asks, so it names none. Harder
+   * text still counts.
+   */
+  var TEXT_FLOOR = { 4: 740, 5: 830, 6: 925 };
+
   /** The passage a question belongs to, or null for a word question. */
   function passageOf(bank, item) {
     for (var i = 0; i < bank.passages.length; i++) {
@@ -210,8 +220,16 @@
       key,
     ];
     // A rule of null says the questions of that kind name no graph skill.
-    for (var i = 0; i < tries.length; i++) if (tries[i] && tries[i] in rules) return rules[tries[i]];
-    return null;
+    var id = null;
+    for (var i = 0; i < tries.length; i++) {
+      if (tries[i] && tries[i] in rules) { id = rules[tries[i]]; break; }
+    }
+    if (id && passage && typeof passage.level === "number") {
+      for (var j = 0; j < GRAPH_SKILLS.length; j++) {
+        if (GRAPH_SKILLS[j].id === id && passage.level < TEXT_FLOOR[GRAPH_SKILLS[j].grade]) return null;
+      }
+    }
+    return id;
   }
 
   /** Days until a missed skill comes back, after each miss: next session, then a week, then three weeks. */

@@ -10,7 +10,7 @@ const P = require("../prep.js");
 const BANK = require("../bank/bank.js");
 
 const all = [];
-for (const p of BANK.passages) for (const it of p.items) all.push({ it, band: p.band, genre: p.genre });
+for (const p of BANK.passages) for (const it of p.items) all.push({ it, band: p.band, genre: p.genre, level: p.level });
 for (const v of BANK.vocab) all.push({ it: v, band: v.band, genre: "vocab" });
 
 test("each band-4 question names a grade 5 graph skill of its own area, or none", () => {
@@ -63,15 +63,17 @@ test("bands 3 and 5 name skills of grades 4 and 6, each of its own area, or none
     }
     assert.ok(named / qs.length > 0.4, `${band}: ${named} of ${qs.length}`);
   }
-  const b3 = (pred) => all.find((x) => x.band === "b3" && pred(x)).it;
+  // On grade 4 text (740L and up): a question on an easier passage names none.
+  const b3 = (pred) => all.find((x) => x.band === "b3" && x.level >= 740 && pred(x)).it;
   assert.strictEqual(P.graphSkill(BANK, b3((x) => /who tells this story/i.test(x.it.prompt || ""))), "reading.literary-craft.first-and-third-person-narrators");
   assert.strictEqual(P.graphSkill(BANK, b3((x) => x.it.skill === "main-idea")), "reading.informational-key-ideas.main-idea-and-key-details");
   // A tapped setting sentence, and a character question on what someone did
   // or said, find a stated detail.
   for (const { it } of all.filter((x) => x.band === "b3" && x.it.skill === "setting" && x.it.format === "sentence")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
-  for (const { it, band } of all.filter((x) => x.band !== "b4" && x.it.skill === "character")) {
+  for (const { it, band, level } of all.filter((x) => x.band !== "b4" && x.it.skill === "character")) {
     const inner = /\bwhy\b|\bfeels?\b/i.test(it.prompt || "");
-    const want = band === "b3"
+    const want = band === "b3" && level < 740 ? null
+      : band === "b3"
       ? inner ? "reading.literary-key-ideas.describe-a-character-in-depth" : "reading.literary-key-ideas.refer-to-details-in-a-story"
       : inner ? "reading.literary-key-ideas.characters-respond-and-change" : null;
     assert.strictEqual(P.graphSkill(BANK, it), want, `${it.id}: ${it.prompt}`);
@@ -131,7 +133,10 @@ test("the chart stays inside the report's limits and names each graph skill once
   const every = P.mastery({ ...P.newRecord(), b: "b4", g: Object.fromEntries(P.GRAPH_SKILLS.map((_, i) => [i, [1, "2026-12-01"]])) }, BANK);
   assert.ok(every.groups.length <= 12);
   const named = new Set(all.map(({ it }) => P.graphSkill(BANK, it)).filter(Boolean));
-  for (const g of P.GRAPH_SKILLS) assert.ok(named.has(g.id), `${g.id} is named by no question`);
+  // Only on band 3 passages below grade 4 text so far, so no question names it
+  // until the bank has one at 740L or above (its chart item stays unseen).
+  const waiting = ["reading.informational-craft.reasons-and-evidence-for-a-point"];
+  for (const g of P.GRAPH_SKILLS) assert.ok(named.has(g.id) !== waiting.includes(g.id), `${g.id}: named by a question, or waiting, not both`);
   for (const g of rep.groups) {
     assert.ok(g.name.length <= 60);
     for (const i of g.items) assert.ok(i.label.length > 0 && i.label.length <= 60, i.label);
@@ -168,4 +173,22 @@ test("a student sees their band's grade group, and another grade's once a questi
   const items = P.mastery(r, BANK).groups.find((g) => g.name === "Grade 6 skills").items;
   assert.strictEqual(items.find((i) => i.skill === "reading.literary-key-ideas.theme-conveyed-through-details").stage, "fluent");
   assert.ok(items.every((i) => P.GRAPH_SKILLS.find((g) => g.id === i.skill).grade === "6"));
+});
+
+test("a question names a graph skill only when its passage is at least that grade's text", () => {
+  // Common Core text measures, lowest Lexile of grades 4 to 6 (prep.js, TEXT_FLOOR).
+  const floor = { 4: 740, 5: 830, 6: 925 };
+  let below = 0;
+  for (const p of BANK.passages) {
+    for (const it of p.items) {
+      const id = P.graphSkill(BANK, it);
+      const band = { b3: "4", b4: "5", b5: "6" }[p.band];
+      if (p.level < floor[band]) {
+        below++;
+        assert.strictEqual(id, null, `${p.id} (${p.level}L) is below grade ${band} text: ${it.id}`);
+      }
+      if (id) assert.ok(p.level >= floor[P.GRAPH_SKILLS.find((g) => g.id === id).grade], `${it.id}: ${id}`);
+    }
+  }
+  assert.ok(below > 0, "the bank has passages below their band's grade, so the check is not empty");
 });
