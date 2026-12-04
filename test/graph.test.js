@@ -33,7 +33,7 @@ test("each band-4 question names a grade 5 graph skill of its own area, or none"
   assert.deepStrictEqual([...new Set(left)].sort(), ["author-purpose", "character", "main-idea", "plot", "point-of-view", "setting", "word-parts"]);
   for (const { it } of b4) {
     if (it.skill === "main-idea") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
-    if (it.skill === "point-of-view" && !/who tells this story|how this story is told/.test(it.prompt || "")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+    if (it.skill === "point-of-view" && !/who tells this story|how this story is told/i.test(it.prompt || "")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
     if (it.skill === "author-purpose" && it.format === "sentence") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
     // A word with several meanings is worked out from the sentences around it: the context skill.
     if (it.skill === "multiple-meaning") assert.strictEqual(P.graphSkill(BANK, it), "reading.vocabulary.context-clues-in-grade-5-texts", it.id);
@@ -43,15 +43,58 @@ test("each band-4 question names a grade 5 graph skill of its own area, or none"
   assert.ok(named / b4.length > 0.6, `${named} of ${b4.length}`);
 });
 
-test("other bands name no graph skill until the graph has their grade", () => {
-  for (const { it, band } of all) if (band !== "b4") assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+test("bands 3 and 5 name skills of grades 4 and 6, each of its own area, or none", () => {
+  const grade = { b3: "4", b4: "5", b5: "6" };
+  for (const band of ["b3", "b5"]) {
+    const qs = all.filter((x) => x.band === band);
+    let named = 0;
+    for (const { it } of qs) {
+      const id = P.graphSkill(BANK, it);
+      if (id === null) continue;
+      named++;
+      assert.ok(id.startsWith("reading." + it.area + "."), `${it.id} ${it.area} -> ${id}`);
+      const sk = P.GRAPH_SKILLS.find((g) => g.id === id);
+      assert.ok(sk, `${it.id}: ${id} is not in the list`);
+      assert.strictEqual(sk.grade, grade[band], `${it.id}: ${id}`);
+      // Everyday prefixes name no skill in any band; of the questions that
+      // put things in order, only a process's steps do.
+      assert.notStrictEqual(it.skill, "word-parts", it.id);
+      if (it.format === "order") assert.strictEqual(id, "reading.informational-key-ideas.explain-how-a-process-works", it.id);
+    }
+    assert.ok(named / qs.length > 0.4, `${band}: ${named} of ${qs.length}`);
+  }
+  const b3 = (pred) => all.find((x) => x.band === "b3" && pred(x)).it;
+  assert.strictEqual(P.graphSkill(BANK, b3((x) => /who tells this story/i.test(x.it.prompt || ""))), "reading.literary-craft.first-and-third-person-narrators");
+  assert.strictEqual(P.graphSkill(BANK, b3((x) => x.it.skill === "main-idea")), "reading.informational-key-ideas.main-idea-and-key-details");
+  // A tapped setting sentence, and a character question on what someone did
+  // or said, find a stated detail.
+  for (const { it } of all.filter((x) => x.band === "b3" && x.it.skill === "setting" && x.it.format === "sentence")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+  for (const { it, band } of all.filter((x) => x.band !== "b4" && x.it.skill === "character")) {
+    const inner = /\bwhy\b|\bfeels?\b/i.test(it.prompt || "");
+    const want = band === "b3"
+      ? inner ? "reading.literary-key-ideas.describe-a-character-in-depth" : "reading.literary-key-ideas.refer-to-details-in-a-story"
+      : inner ? "reading.literary-key-ideas.characters-respond-and-change" : null;
+    assert.strictEqual(P.graphSkill(BANK, it), want, `${it.id}: ${it.prompt}`);
+  }
+  const b5 = (pred) => all.find((x) => x.band === "b5" && pred(x)).it;
+  assert.strictEqual(P.graphSkill(BANK, b5((x) => /how is the passage organized/i.test(x.it.prompt || ""))), null, "grade 6's structure skill is one part's place");
+  assert.strictEqual(P.graphSkill(BANK, b5((x) => /how is the last paragraph organized/i.test(x.it.prompt || ""))), "reading.informational-craft.how-a-section-fits-the-structure");
+  assert.strictEqual(P.graphSkill(BANK, b5((x) => /who is telling this story/i.test(x.it.prompt || ""))), null, "naming the narrator is below grade 6");
+  assert.strictEqual(P.graphSkill(BANK, b5((x) => x.it.skill === "key-details")), null, "grade 6 has no stated-detail skill");
+});
+
+test("the graph list only grows: grade 5 skills keep their places", () => {
+  assert.strictEqual(P.GRAPH_SKILLS[0].id, "reading.informational-key-ideas.find-the-detail-that-answers");
+  assert.strictEqual(P.GRAPH_SKILLS[12].id, "reading.vocabulary.context-clues-in-grade-5-texts");
+  assert.ok(P.GRAPH_SKILLS.slice(0, 13).every((g) => g.grade === "5"));
+  assert.strictEqual(new Set(P.GRAPH_SKILLS.map((g) => g.id)).size, P.GRAPH_SKILLS.length);
 });
 
 test("a poem's lesson is the poem theme skill; a story's is the theme from how characters respond", () => {
   const theme = (genre) => all.find((x) => x.band === "b4" && x.genre === genre && x.it.skill === "theme").it;
   assert.strictEqual(P.graphSkill(BANK, theme("poem")), "reading.literary-key-ideas.theme-of-a-poem");
   assert.strictEqual(P.graphSkill(BANK, theme("story")), "reading.literary-key-ideas.theme-from-how-characters-respond");
-  const told = all.find((x) => x.band === "b4" && /who tells this story/.test(x.it.prompt || "")).it;
+  const told = all.find((x) => x.band === "b4" && /who tells this story/i.test(x.it.prompt || "")).it;
   assert.strictEqual(P.graphSkill(BANK, told), "reading.literary-craft.first-or-third-person");
 });
 
@@ -82,7 +125,13 @@ test("the chart stays inside the report's limits and names each graph skill once
   assert.ok(rep.groups.length <= 12);
   const skills = rep.groups.flatMap((g) => g.items.filter((i) => i.skill).map((i) => i.skill));
   assert.strictEqual(new Set(skills).size, skills.length);
-  assert.strictEqual(skills.length, new Set(all.map(({ it }) => P.graphSkill(BANK, it)).filter(Boolean)).size, "only skills a question names");
+  const b4 = all.filter((x) => x.band === "b4");
+  assert.strictEqual(skills.length, new Set(b4.map(({ it }) => P.graphSkill(BANK, it)).filter(Boolean)).size, "only skills a question names");
+  // Every grade's group at once still fits, and every listed skill is named by some question.
+  const every = P.mastery({ ...P.newRecord(), b: "b4", g: Object.fromEntries(P.GRAPH_SKILLS.map((_, i) => [i, [1, "2026-12-01"]])) }, BANK);
+  assert.ok(every.groups.length <= 12);
+  const named = new Set(all.map(({ it }) => P.graphSkill(BANK, it)).filter(Boolean));
+  for (const g of P.GRAPH_SKILLS) assert.ok(named.has(g.id), `${g.id} is named by no question`);
   for (const g of rep.groups) {
     assert.ok(g.name.length <= 60);
     for (const i of g.items) assert.ok(i.label.length > 0 && i.label.length <= 60, i.label);
@@ -104,10 +153,19 @@ test("an old record without graph skills, or a broken one, never stops a session
   }
 });
 
-test("a student in another band sees no grade 5 group until a question names one", () => {
+test("a student sees their band's grade group, and another grade's once a question names one", () => {
+  const names = (r) => P.mastery(r, BANK).groups.filter((g) => g.items.some((i) => i.skill)).map((g) => g.name);
   const r = P.newRecord();
+  r.b = "b1";
+  assert.deepStrictEqual(names(r), []);
   r.b = "b3";
-  assert.ok(P.mastery(r, BANK).groups.every((g) => g.items.every((i) => !i.skill)));
+  assert.deepStrictEqual(names(r), ["Grade 4 skills"]);
   r.b = "b4";
-  assert.ok(P.mastery(r, BANK).groups.some((g) => g.items.some((i) => i.skill)));
+  assert.deepStrictEqual(names(r), ["Grade 5 skills"]);
+  const b5 = all.find((x) => x.band === "b5" && x.it.skill === "theme").it;
+  P.recordAnswer(r, b5, true, "2026-12-01", BANK);
+  assert.deepStrictEqual(names(r), ["Grade 5 skills", "Grade 6 skills"]);
+  const items = P.mastery(r, BANK).groups.find((g) => g.name === "Grade 6 skills").items;
+  assert.strictEqual(items.find((i) => i.skill === "reading.literary-key-ideas.theme-conveyed-through-details").stage, "fluent");
+  assert.ok(items.every((i) => P.GRAPH_SKILLS.find((g) => g.id === i.skill).grade === "6"));
 });

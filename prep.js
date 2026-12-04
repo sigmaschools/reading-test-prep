@@ -42,23 +42,46 @@
    * The skills of Compass's reading skill graph these questions practise, in a
    * fixed order: the record keeps each by its place here, so only ever add to
    * the end, and keep a skill no rule names any more, so the places hold.
-   * Labels are the graph's own names. Only grade 5 is in the graph yet, and band 4 is the band a grade 5
-   * student starts in, so only band 4 questions name one (`graphSkill`).
+   * Labels are the graph's own names, shortened to the chart's 60 characters.
+   * Each band names skills of the grade whose typical reading level it holds
+   * (`gradeLexile`): band 3 grade 4, band 4 grade 5, band 5 grade 6.
    */
   var GRAPH_SKILLS = [
-    { id: "reading.informational-key-ideas.find-the-detail-that-answers", label: "Find the detail in a nonfiction text that answers a question" },
-    { id: "reading.informational-key-ideas.cause-and-effect-chains", label: "Explain a chain of causes and effects" },
-    { id: "reading.informational-key-ideas.steps-and-order-in-a-process", label: "Follow the steps and order in a process" },
-    { id: "reading.informational-craft.which-evidence-supports-which-point", label: "Match an author's reasons and evidence to each point" },
-    { id: "reading.informational-craft.author-purpose-and-message", label: "Explain an author's purpose and message" },
-    { id: "reading.informational-craft.name-the-text-structure", label: "Name how a nonfiction text is organized" },
-    { id: "reading.literary-key-ideas.theme-from-how-characters-respond", label: "Find a theme from how characters face a challenge" },
-    { id: "reading.literary-key-ideas.theme-of-a-poem", label: "Find the theme of a poem" },
-    { id: "reading.literary-key-ideas.setting-shapes-the-plot", label: "Explain how the setting shapes the plot" },
-    { id: "reading.literary-craft.first-or-third-person", label: "Tell first-person from third-person narration" },
-    { id: "reading.literary-craft.how-chapters-and-stanzas-fit", label: "Explain how chapters, scenes or stanzas fit together" },
-    { id: "reading.literary-craft.simile-and-metaphor-in-context", label: "Interpret similes and metaphors in context" },
-    { id: "reading.vocabulary.context-clues-in-grade-5-texts", label: "Use context to find a word's meaning" },
+    { id: "reading.informational-key-ideas.find-the-detail-that-answers", grade: "5", label: "Find the detail in a nonfiction text that answers a question" },
+    { id: "reading.informational-key-ideas.cause-and-effect-chains", grade: "5", label: "Explain a chain of causes and effects" },
+    { id: "reading.informational-key-ideas.steps-and-order-in-a-process", grade: "5", label: "Follow the steps and order in a process" },
+    { id: "reading.informational-craft.which-evidence-supports-which-point", grade: "5", label: "Match an author's reasons and evidence to each point" },
+    { id: "reading.informational-craft.author-purpose-and-message", grade: "5", label: "Explain an author's purpose and message" },
+    { id: "reading.informational-craft.name-the-text-structure", grade: "5", label: "Name how a nonfiction text is organized" },
+    { id: "reading.literary-key-ideas.theme-from-how-characters-respond", grade: "5", label: "Find a theme from how characters face a challenge" },
+    { id: "reading.literary-key-ideas.theme-of-a-poem", grade: "5", label: "Find the theme of a poem" },
+    { id: "reading.literary-key-ideas.setting-shapes-the-plot", grade: "5", label: "Explain how the setting shapes the plot" },
+    { id: "reading.literary-craft.first-or-third-person", grade: "5", label: "Tell first-person from third-person narration" },
+    { id: "reading.literary-craft.how-chapters-and-stanzas-fit", grade: "5", label: "Explain how chapters, scenes or stanzas fit together" },
+    { id: "reading.literary-craft.simile-and-metaphor-in-context", grade: "5", label: "Interpret similes and metaphors in context" },
+    { id: "reading.vocabulary.context-clues-in-grade-5-texts", grade: "5", label: "Use context to find a word's meaning" },
+    { id: "reading.informational-key-ideas.refer-to-details-in-nonfiction", grade: "4", label: "Point to the details in nonfiction that answer a question" },
+    { id: "reading.informational-key-ideas.main-idea-and-key-details", grade: "4", label: "Find the main idea and the details that support it" },
+    { id: "reading.informational-key-ideas.explain-what-happened-and-why", grade: "4", label: "Explain what happened and why in a history or science text" },
+    { id: "reading.informational-key-ideas.explain-how-a-process-works", grade: "4", label: "Explain the steps of a process in order" },
+    { id: "reading.informational-craft.reasons-and-evidence-for-a-point", grade: "4", label: "Explain how reasons and evidence support an author's point" },
+    { id: "reading.informational-craft.purpose-and-message", grade: "4", label: "Explain why an author wrote a text and its message" },
+    { id: "reading.informational-craft.describe-the-overall-structure", grade: "4", label: "Describe how a nonfiction text is organized" },
+    { id: "reading.literary-key-ideas.theme-from-story-details", grade: "4", label: "Find a story's theme from its details" },
+    { id: "reading.literary-key-ideas.describe-a-character-in-depth", grade: "4", label: "Describe a character by thoughts, words and actions" },
+    { id: "reading.literary-key-ideas.refer-to-details-in-a-story", grade: "4", label: "Point to the details in a story that answer a question" },
+    { id: "reading.literary-key-ideas.describe-a-setting-in-depth", grade: "4", label: "Describe a story's setting using details" },
+    { id: "reading.literary-craft.first-and-third-person-narrators", grade: "4", label: "Tell first-person and third-person narration apart" },
+    { id: "reading.literary-craft.simile-metaphor-and-personification", grade: "4", label: "Explain similes, metaphors and personification" },
+    { id: "reading.vocabulary.context-clues-definitions-and-examples", grade: "4", label: "Use definitions, examples and restatements as word clues" },
+    { id: "reading.informational-key-ideas.central-idea-and-its-support", grade: "6", label: "Find a central idea and how details convey it" },
+    { id: "reading.informational-craft.author-point-of-view-and-purpose", grade: "6", label: "Find an author's point of view or purpose and how it shows" },
+    { id: "reading.informational-craft.how-a-section-fits-the-structure", grade: "6", label: "Analyze how a part of a nonfiction text fits its structure" },
+    { id: "reading.literary-key-ideas.theme-conveyed-through-details", grade: "6", label: "Explain how particular details convey a theme" },
+    { id: "reading.literary-key-ideas.characters-respond-and-change", grade: "6", label: "Explain how characters' responses move the plot" },
+    { id: "reading.literary-craft.how-a-part-fits-the-whole", grade: "6", label: "Analyze how a sentence, scene or stanza fits the whole" },
+    { id: "reading.literary-craft.figurative-and-connotative-language", grade: "6", label: "Interpret figurative and connotative language" },
+    { id: "reading.vocabulary.context-clues-grade-6", grade: "6", label: "Use context, analogy and examples to find a word's meaning" },
   ];
 
   /**
@@ -95,7 +118,67 @@
       "vocabulary.context-clues": "reading.vocabulary.context-clues-in-grade-5-texts",
       "vocabulary.multiple-meaning": "reading.vocabulary.context-clues-in-grade-5-texts",
     },
+    // Band 3, grade 4. As in band 4: everyday prefixes and suffixes are grade
+    // 3 (the grade 4 skill is Greek and Latin roots and affixes); putting
+    // a life's events in order is not summarizing them nor explaining why
+    // they happened (a process's steps in order are its skill); only "who tells this story" is a
+    // narration question. A "which detail" evidence question finds a detail,
+    // a key ideas skill, not its craft family's grade 4 skill (reasons and
+    // evidence for a point), and the structure questions ask about a plot's
+    // turn, a key ideas skill, or a stanza's events: those name none. A
+    // character question names describing a character in depth only when it
+    // asks why they act or how they feel; one that asks what they did or
+    // said finds a stated detail. A tapped sentence that only finds a
+    // setting detail, or the reason an author gives, names none.
+    b3: {
+      "informational-key-ideas.key-details": "reading.informational-key-ideas.refer-to-details-in-nonfiction",
+      "informational-key-ideas.main-idea": "reading.informational-key-ideas.main-idea-and-key-details",
+      "informational-key-ideas.cause-effect": "reading.informational-key-ideas.explain-what-happened-and-why",
+      "informational-key-ideas.sequence": "reading.informational-key-ideas.explain-how-a-process-works",
+      "informational-key-ideas.sequence/biography": null,
+      "informational-craft.author-purpose": "reading.informational-craft.purpose-and-message",
+      "informational-craft.author-purpose/multi": "reading.informational-craft.reasons-and-evidence-for-a-point",
+      "informational-craft.author-purpose/sentence": null,
+      "informational-craft.text-structure": "reading.informational-craft.describe-the-overall-structure",
+      "literary-key-ideas.theme": "reading.literary-key-ideas.theme-from-story-details",
+      "literary-key-ideas.character": "reading.literary-key-ideas.refer-to-details-in-a-story",
+      "literary-key-ideas.character/inner": "reading.literary-key-ideas.describe-a-character-in-depth",
+      "literary-key-ideas.plot": "reading.literary-key-ideas.refer-to-details-in-a-story",
+      "literary-key-ideas.plot/order": null,
+      "literary-key-ideas.setting": "reading.literary-key-ideas.describe-a-setting-in-depth",
+      "literary-key-ideas.setting/sentence": null,
+      "literary-craft.point-of-view/narrator": "reading.literary-craft.first-and-third-person-narrators",
+      "literary-craft.figurative-language": "reading.literary-craft.simile-metaphor-and-personification",
+      "vocabulary.context-clues": "reading.vocabulary.context-clues-definitions-and-examples",
+      "vocabulary.multiple-meaning": "reading.vocabulary.context-clues-definitions-and-examples",
+    },
+    // Band 5, grade 6. Grade 6 has no skill for finding a stated detail, a
+    // cause or a step: those questions, events in order, the setting, and
+    // character questions that ask what someone did or said name none; one
+    // that asks why they act or how they feel is how their responses move
+    // the plot. Grade 6's structure skill is how one part fits, so a
+    // question on how the whole passage is organized names none. Telling who narrates
+    // is grades 4 and 5; grade 6 asks how the narrator's view is developed.
+    // Greek and Latin roots, not prefixes like il- and re-, are grade 6's
+    // word parts. A "which detail shows" evidence question is grade 6's
+    // citing evidence, a key ideas skill, so it names none in craft.
+    b5: {
+      "informational-key-ideas.main-idea": "reading.informational-key-ideas.central-idea-and-its-support",
+      "informational-craft.author-purpose": "reading.informational-craft.author-point-of-view-and-purpose",
+      "informational-craft.author-purpose/sentence": null,
+      "informational-craft.text-structure": "reading.informational-craft.how-a-section-fits-the-structure",
+      "informational-craft.text-structure/whole": null,
+      "literary-key-ideas.theme": "reading.literary-key-ideas.theme-conveyed-through-details",
+      "literary-key-ideas.character/inner": "reading.literary-key-ideas.characters-respond-and-change",
+      "literary-craft.structure": "reading.literary-craft.how-a-part-fits-the-whole",
+      "literary-craft.figurative-language": "reading.literary-craft.figurative-and-connotative-language",
+      "vocabulary.context-clues": "reading.vocabulary.context-clues-grade-6",
+      "vocabulary.multiple-meaning": "reading.vocabulary.context-clues-grade-6",
+    },
   };
+
+  /** The band whose questions name a grade's graph skills. */
+  var GRADE_BANDS = { 4: "b3", 5: "b4", 6: "b5" };
 
   /** The passage a question belongs to, or null for a word question. */
   function passageOf(bank, item) {
@@ -112,8 +195,20 @@
     var rules = GRAPH_RULES[passage ? passage.band : item.band];
     if (!rules) return null;
     var key = item.area + "." + item.skill;
-    var narrator = /who tells this story|how this story is told/.test(item.prompt || "");
-    var tries = [narrator ? key + "/narrator" : null, passage ? key + "/" + passage.genre : null, key + "/" + item.format, key];
+    var prompt = item.prompt || "";
+    var narrator = /who tells this story|how this story is told/i.test(prompt);
+    // Why a character acts or how they feel, not what they did or said.
+    var inner = /\bwhy\b|\bfeels?\b/i.test(prompt);
+    // How a whole text is organized, not how one part of it fits.
+    var whole = /how is (the|this) passage organized|organize the passage/i.test(prompt);
+    var tries = [
+      narrator ? key + "/narrator" : null,
+      inner ? key + "/inner" : null,
+      whole ? key + "/whole" : null,
+      passage ? key + "/" + passage.genre : null,
+      key + "/" + item.format,
+      key,
+    ];
     // A rule of null says the questions of that kind name no graph skill.
     for (var i = 0; i < tries.length; i++) if (tries[i] && tries[i] in rules) return rules[tries[i]];
     return null;
@@ -584,16 +679,24 @@
     // The graph skills, each named by its id so Compass counts its stage on
     // the student's skill graph. The same rule as above: three days with a
     // right first try and no miss since.
-    var met = record.g && typeof record.g === "object" && Object.keys(record.g).length > 0;
-    if (bank && (met || record.b === "b4")) {
-      groups.push({
-        name: "Grade 5 skills",
-        items: GRAPH_SKILLS.map(function (g, i) {
-          var h = met ? record.g[i] : null;
-          if (h && (!Array.isArray(h) || typeof h[0] !== "number")) h = null;
-          var stage = !h ? "unseen" : h[0] === 0 ? "learning" : h[0] >= 3 ? "mastered" : "fluent";
-          return { label: g.label, skill: g.id, stage: stage };
-        }),
+    // One group a grade, shown for a student in that grade's band or once
+    // one of its skills has been met.
+    var g = record.g && typeof record.g === "object" && !Array.isArray(record.g) ? record.g : {};
+    if (bank) {
+      ["4", "5", "6"].forEach(function (grade) {
+        var mine = [];
+        GRAPH_SKILLS.forEach(function (sk, i) { if (sk.grade === grade) mine.push(i); });
+        var met = mine.some(function (i) { return i in g; });
+        if (!met && record.b !== GRADE_BANDS[grade]) return;
+        groups.push({
+          name: "Grade " + grade + " skills",
+          items: mine.map(function (i) {
+            var h = g[i];
+            if (h && (!Array.isArray(h) || typeof h[0] !== "number")) h = null;
+            var stage = !h ? "unseen" : h[0] === 0 ? "learning" : h[0] >= 3 ? "mastered" : "fluent";
+            return { label: GRAPH_SKILLS[i].label, skill: GRAPH_SKILLS[i].id, stage: stage };
+          }),
+        });
       });
     }
     return { title: "Reading test practice", subject: "reading", groups: groups };
