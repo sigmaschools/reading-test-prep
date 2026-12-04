@@ -8,6 +8,9 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # A browser install once hung for over half an hour (4 Dec 2026); a stuck
+    # run should fail and be run again, not hold a pull request for six hours.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,4 +19,5 @@ jobs:
       # The layout test drives the page in Chromium; without it, that test skips.
       - run: npm install --no-save --no-package-lock playwright@1.63.0
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 10
       - run: node --test test/*.test.js
