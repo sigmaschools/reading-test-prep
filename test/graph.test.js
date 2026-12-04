@@ -66,7 +66,19 @@ test("bands 3 and 5 name skills of grades 4 and 6, each of its own area, or none
   const b3 = (pred) => all.find((x) => x.band === "b3" && pred(x)).it;
   assert.strictEqual(P.graphSkill(BANK, b3((x) => /who tells this story/i.test(x.it.prompt || ""))), "reading.literary-craft.first-and-third-person-narrators");
   assert.strictEqual(P.graphSkill(BANK, b3((x) => x.it.skill === "main-idea")), "reading.informational-key-ideas.main-idea-and-key-details");
+  // A tapped setting sentence, and a character question on what someone did
+  // or said, find a stated detail.
+  for (const { it } of all.filter((x) => x.band === "b3" && x.it.skill === "setting" && x.it.format === "sentence")) assert.strictEqual(P.graphSkill(BANK, it), null, it.id);
+  for (const { it, band } of all.filter((x) => x.band !== "b4" && x.it.skill === "character")) {
+    const inner = /\bwhy\b|\bfeels?\b/i.test(it.prompt || "");
+    const want = band === "b3"
+      ? inner ? "reading.literary-key-ideas.describe-a-character-in-depth" : "reading.literary-key-ideas.refer-to-details-in-a-story"
+      : inner ? "reading.literary-key-ideas.characters-respond-and-change" : null;
+    assert.strictEqual(P.graphSkill(BANK, it), want, `${it.id}: ${it.prompt}`);
+  }
   const b5 = (pred) => all.find((x) => x.band === "b5" && pred(x)).it;
+  assert.strictEqual(P.graphSkill(BANK, b5((x) => /how is the passage organized/i.test(x.it.prompt || ""))), null, "grade 6's structure skill is one part's place");
+  assert.strictEqual(P.graphSkill(BANK, b5((x) => /how is the last paragraph organized/i.test(x.it.prompt || ""))), "reading.informational-craft.how-a-section-fits-the-structure");
   assert.strictEqual(P.graphSkill(BANK, b5((x) => /who is telling this story/i.test(x.it.prompt || ""))), null, "naming the narrator is below grade 6");
   assert.strictEqual(P.graphSkill(BANK, b5((x) => x.it.skill === "key-details")), null, "grade 6 has no stated-detail skill");
 });

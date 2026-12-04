@@ -126,8 +126,10 @@
     // a key ideas skill, not its craft family's grade 4 skill (reasons and
     // evidence for a point), and the structure questions ask about a plot's
     // turn, a key ideas skill, or a stanza's events: those name none. A
-    // poem's or a fable's "character" questions find a stated detail, and a
-    // "why does the author..." question tapped to a sentence finds one too.
+    // character question names describing a character in depth only when it
+    // asks why they act or how they feel; one that asks what they did or
+    // said finds a stated detail. A tapped sentence that only finds a
+    // setting detail, or the reason an author gives, names none.
     b3: {
       "informational-key-ideas.key-details": "reading.informational-key-ideas.refer-to-details-in-nonfiction",
       "informational-key-ideas.main-idea": "reading.informational-key-ideas.main-idea-and-key-details",
@@ -139,20 +141,23 @@
       "informational-craft.author-purpose/sentence": null,
       "informational-craft.text-structure": "reading.informational-craft.describe-the-overall-structure",
       "literary-key-ideas.theme": "reading.literary-key-ideas.theme-from-story-details",
-      "literary-key-ideas.character": "reading.literary-key-ideas.describe-a-character-in-depth",
-      "literary-key-ideas.character/poem": "reading.literary-key-ideas.refer-to-details-in-a-story",
-      "literary-key-ideas.character/fable": "reading.literary-key-ideas.refer-to-details-in-a-story",
+      "literary-key-ideas.character": "reading.literary-key-ideas.refer-to-details-in-a-story",
+      "literary-key-ideas.character/inner": "reading.literary-key-ideas.describe-a-character-in-depth",
       "literary-key-ideas.plot": "reading.literary-key-ideas.refer-to-details-in-a-story",
       "literary-key-ideas.plot/order": null,
       "literary-key-ideas.setting": "reading.literary-key-ideas.describe-a-setting-in-depth",
+      "literary-key-ideas.setting/sentence": null,
       "literary-craft.point-of-view/narrator": "reading.literary-craft.first-and-third-person-narrators",
       "literary-craft.figurative-language": "reading.literary-craft.simile-metaphor-and-personification",
       "vocabulary.context-clues": "reading.vocabulary.context-clues-definitions-and-examples",
       "vocabulary.multiple-meaning": "reading.vocabulary.context-clues-definitions-and-examples",
     },
     // Band 5, grade 6. Grade 6 has no skill for finding a stated detail, a
-    // cause or a step: those questions, events in order, the setting, and a
-    // fable's or poem's character questions name none. Telling who narrates
+    // cause or a step: those questions, events in order, the setting, and
+    // character questions that ask what someone did or said name none; one
+    // that asks why they act or how they feel is how their responses move
+    // the plot. Grade 6's structure skill is how one part fits, so a
+    // question on how the whole passage is organized names none. Telling who narrates
     // is grades 4 and 5; grade 6 asks how the narrator's view is developed.
     // Greek and Latin roots, not prefixes like il- and re-, are grade 6's
     // word parts. A "which detail shows" evidence question is grade 6's
@@ -162,8 +167,9 @@
       "informational-craft.author-purpose": "reading.informational-craft.author-point-of-view-and-purpose",
       "informational-craft.author-purpose/sentence": null,
       "informational-craft.text-structure": "reading.informational-craft.how-a-section-fits-the-structure",
+      "informational-craft.text-structure/whole": null,
       "literary-key-ideas.theme": "reading.literary-key-ideas.theme-conveyed-through-details",
-      "literary-key-ideas.character/story": "reading.literary-key-ideas.characters-respond-and-change",
+      "literary-key-ideas.character/inner": "reading.literary-key-ideas.characters-respond-and-change",
       "literary-craft.structure": "reading.literary-craft.how-a-part-fits-the-whole",
       "literary-craft.figurative-language": "reading.literary-craft.figurative-and-connotative-language",
       "vocabulary.context-clues": "reading.vocabulary.context-clues-grade-6",
@@ -189,8 +195,20 @@
     var rules = GRAPH_RULES[passage ? passage.band : item.band];
     if (!rules) return null;
     var key = item.area + "." + item.skill;
-    var narrator = /who tells this story|how this story is told/i.test(item.prompt || "");
-    var tries = [narrator ? key + "/narrator" : null, passage ? key + "/" + passage.genre : null, key + "/" + item.format, key];
+    var prompt = item.prompt || "";
+    var narrator = /who tells this story|how this story is told/i.test(prompt);
+    // Why a character acts or how they feel, not what they did or said.
+    var inner = /\bwhy\b|\bfeels?\b/i.test(prompt);
+    // How a whole text is organized, not how one part of it fits.
+    var whole = /how is (the|this) passage organized|organize the passage/i.test(prompt);
+    var tries = [
+      narrator ? key + "/narrator" : null,
+      inner ? key + "/inner" : null,
+      whole ? key + "/whole" : null,
+      passage ? key + "/" + passage.genre : null,
+      key + "/" + item.format,
+      key,
+    ];
     // A rule of null says the questions of that kind name no graph skill.
     for (var i = 0; i < tries.length; i++) if (tries[i] && tries[i] in rules) return rules[tries[i]];
     return null;
