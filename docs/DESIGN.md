@@ -4,7 +4,7 @@ Short, honest practice with the kinds of questions a standardized reading test a
 
 ## What must stay true
 
-- **Separate from the reading app.** Its own look (warm paper, a printed-page serif, one teal), no character, no chat, no read-aloud. It never mentions the reading app and the reading app never mentions it.
+- **Separate from the reading app.** No character, no chat, no read-aloud. It wears the Compass design (`ui/`, copied from Compass's `compass/design/`; guidelines in Compass's `compass/docs/design/README.md`), light only: Inter for questions and controls, obsidian for actions, passages in the reading serif on warm paper (`--c-paper`), the evidence highlight in `--c-mark`. It never mentions the reading app and the reading app never mentions it.
 - **Short and fixed.** 8 questions that count, about 8 minutes. One path: no menu, no skip, no "I don't know". A longer session is never the answer; more days are, through the Compass schedule.
 - **Honest, in few words.** The first screen is the title, "8 questions. There's no timer." and Start. Fewer words and fewer clicks for the student throughout.
 - **Go back to the text.** No timer. An answer faster than the passage could be read is checked like any other and marked for guides; a right answer is never held back.
