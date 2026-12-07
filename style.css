@@ -118,6 +118,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2.5px solid var(--c-fo
 /* The Test Learner's level switch: a slim row at the top, over nothing. */
 .levels { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 8px 12px 0; font-size: 14px; color: var(--c-muted); }
 .levels span { padding: 0 4px; font-weight: 600; }
+/* The level switch shows for the test learner only, so it may sit below the 44px a student taps */
 .levels button { font-size: 14px; min-height: 32px; padding: 4px 12px; }
 .levels button.on { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
 
@@ -127,3 +128,5 @@ button:focus-visible, [tabindex]:focus-visible { outline: 2.5px solid var(--c-fo
   /* The page scrolls, not the column, so Check can rest on the screen's bottom edge. */
   .side, #question.solo .side { padding: 22px; }
 }
+
+@media (prefers-reduced-motion: reduce) { button, .s, .passage p { transition: none; } }
