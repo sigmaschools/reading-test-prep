@@ -1,42 +1,10 @@
 /* Copyright 2026 Sigma. SPDX-License-Identifier: Apache-2.0 */
 
-/* Plain and calm, and clearly not the reading app: warm paper, a printed-page
-   serif for passages, one deep teal for actions. No characters, no colour
-   rewards, no timer. */
-
-:root {
-  color-scheme: light dark;
-  --paper: #f6f2e9;
-  --sheet: #fffdf8;
-  --ink: #26231e;
-  --muted: #74706a;
-  --line: #e2dccf;
-  --teal: #1d6b67;
-  --teal-soft: #e3efed;
-  --right: #2f7a46;
-  --right-soft: #e5f2e8;
-  --miss: #9a3d27;
-  --miss-soft: #f7e8e2;
-  --mark: #fbe9a6;
-  --serif: "Iowan Old Style", "Charter", "Georgia", "Times New Roman", serif;
-  --sans: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1d1b18;
-    --sheet: #262420;
-    --ink: #ece7dd;
-    --muted: #a39d92;
-    --line: #3a3630;
-    --teal: #5bb3ad;
-    --teal-soft: #22332f;
-    --right: #6fc28a;
-    --right-soft: #213226;
-    --miss: #e08a70;
-    --miss-soft: #3a2620;
-    --mark: #5b4d1c;
-  }
-}
+/* The Compass design (ui/tokens.css, copied from Compass's compass/design;
+   guidelines in Compass's compass/docs/design/README.md): Inter for the
+   questions and controls, the reading serif on warm paper for passages,
+   obsidian for actions, calm green and rust for right and miss. Light only, as
+   every student screen is. No characters, no colour rewards, no timer. */
 
 * { box-sizing: border-box; }
 /* Only the page scrolls, never a box inside it: inside the Compass shell on an
@@ -45,20 +13,25 @@
 html { height: 100%; }
 body { margin: 0; min-height: 100%; display: flex; flex-direction: column; }
 .screen { flex: 1 0 auto; }
-body { background: var(--paper); color: var(--ink); font: 19px/1.5 var(--sans); }
+body { background: var(--c-bg); color: var(--c-ink); font: 19px/1.5 var(--c-font-ui); -webkit-font-smoothing: antialiased; }
 .hidden { display: none !important; }
-.muted { color: var(--muted); }
-h1 { font-size: 30px; line-height: 1.2; margin: 0 0 14px; font-weight: 650; }
-.eyebrow { font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.muted { color: var(--c-muted); }
+h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.022em; margin: 0 0 14px; font-weight: 600; }
+.eyebrow { font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: var(--c-muted); margin: 0 0 8px; font-weight: 600; }
 
-button { font: inherit; font-size: 18px; padding: 11px 26px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--sheet); color: var(--ink); cursor: pointer; }
-button.primary { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+button { font: inherit; font-size: 17px; font-weight: 600; min-height: 44px; padding: 10px 26px; border-radius: var(--c-radius-pill); border: 1px solid var(--c-line-hover); background: var(--c-surface); color: var(--c-ink); cursor: pointer; touch-action: manipulation; transition: transform .11s, background-color .14s, border-color .14s; }
+button:hover:not(:disabled) { border-color: var(--c-line-strong); background: var(--c-page); }
+button:active:not(:disabled) { transform: translateY(1px); }
+/* The primary button is obsidian pressed paper. */
+button.primary { background: var(--c-accent); border-color: transparent; color: var(--c-accent-ink); box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .09), 0 1px 2px rgba(0, 0, 0, .08); }
+button.primary:hover:not(:disabled) { background: var(--c-accent-hover); border-color: transparent; }
+button.primary:active:not(:disabled) { box-shadow: none; }
 button:disabled { opacity: .45; cursor: default; }
-button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2.5px solid var(--c-focus); outline-offset: 2px; }
 
 /* Cards: intro, part cards, the end. */
 .card-screen { display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
-.card { background: var(--sheet); border: 1px solid var(--line); border-radius: 14px; padding: 36px 40px; max-width: 620px; width: 100%; }
+.card { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--c-radius-card); padding: 36px 40px; max-width: 620px; width: 100%; }
 .card.wide { max-width: 720px; }
 .card p { margin: 0 0 14px; }
 .card button { margin-top: 10px; }
@@ -66,40 +39,40 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--teal);
 .why-list { padding-left: 1.1em; margin: 0 0 18px; }
 .why-list li { margin-bottom: 6px; }
 
-.text { font-family: var(--serif); font-size: 21px; line-height: 1.65; }
-.tag { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--teal); }
+.text { font-family: var(--c-font-reading); font-size: 21px; line-height: 1.65; }
+.tag { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--c-muted); }
 
 /* A question: passage left, question right; stacked on a narrow screen. */
 #question { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
-.passage { align-self: stretch; padding: 34px 40px 60px; background: var(--sheet); border-right: 1px solid var(--line); }
-.passage h2 { font-family: var(--serif); font-size: 26px; margin: 0 0 16px; font-weight: 700; }
+.passage { align-self: stretch; padding: 34px 40px 60px; background: var(--c-paper); border-right: 1px solid var(--c-line); }
+.passage h2 { font-family: var(--c-font-reading); font-size: 26px; margin: 0 0 16px; font-weight: 700; }
 .passage p { margin: 0 0 16px; }
 .poem .s { display: block; }
 .poem p { margin: 0 0 20px; }
 .s { border-radius: 4px; transition: background-color .15s; }
-.tapping .s { cursor: pointer; background: linear-gradient(transparent 92%, var(--line) 92%); }
-.tapping .s:hover { background: var(--teal-soft); }
-.s.picked { background: var(--mark); }
-.s.nope { background: var(--miss-soft); }
-.s.good { background: var(--right-soft); box-shadow: 0 0 0 2px var(--right-soft); }
+.tapping .s { cursor: pointer; background: linear-gradient(transparent 92%, var(--c-line) 92%); }
+.tapping .s:hover { background: var(--c-accent-soft); }
+.s.picked { background: var(--c-mark); }
+.s.nope { background: var(--c-miss-soft); }
+.s.good { background: var(--c-good-soft); box-shadow: 0 0 0 2px var(--c-good-soft); }
 /* After two wrong proof taps: the paragraph that holds the proof, the rest set back. */
-.passage p.proof-hint { background: var(--teal-soft); border-left: 4px solid var(--teal); border-radius: 6px; margin-left: -16px; margin-right: -12px; padding: 6px 12px; transition: opacity .2s; }
-.tapping p.proof-hint .s:hover { background: var(--sheet); }
+.passage p.proof-hint { background: var(--c-accent-soft); border-left: 4px solid var(--c-ink); border-radius: 6px; margin-left: -16px; margin-right: -12px; padding: 6px 12px; transition: opacity .2s; }
+.tapping p.proof-hint .s:hover { background: var(--c-paper); }
 .passage:has(p.proof-hint) p:not(.proof-hint) { opacity: .45; transition: opacity .2s; }
 .side { padding: 30px 36px 40px; display: flex; flex-direction: column; }
 /* Beside a passage it stays in view as the passage scrolls, while it fits (app.js pinSide). */
 .side.pin { position: sticky; top: 0; }
 .progress { margin: 0 0 14px; }
-.progress-text { font-size: 15px; color: var(--muted); margin: 8px 0 0; font-weight: 600; }
+.progress-text { font-size: 15px; color: var(--c-muted); margin: 8px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* Progress: one mark per question, a gap between parts. */
 .bar { display: flex; gap: 10px; }
 .bar-group { display: flex; gap: 4px; flex: 1; }
 .bar-group:nth-child(1), .bar-group:nth-child(2) { flex: 1.5; }
-.bar-step { flex: 1; height: 8px; border-radius: 4px; background: var(--line); }
-.bar-step.done { background: var(--teal); }
-.bar-step.now { background: var(--teal); opacity: .45; }
+.bar-step { flex: 1; height: 6px; border-radius: var(--c-radius-pill); background: var(--c-track); }
+.bar-step.done { background: var(--c-accent); }
+.bar-step.now { background: var(--c-accent); opacity: .45; }
 #part-body .bar { margin-bottom: 22px; }
-#part-body .lead { font-family: var(--serif); font-size: 24px; }
+#part-body .lead { font-family: var(--c-font-reading); font-size: 24px; }
 /* A word question has no passage: one centred column. */
 #question.solo { grid-template-columns: 1fr; }
 #question.solo .passage { display: none; }
@@ -108,33 +81,33 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--teal);
 #question.solo .side { width: 100%; padding: 48px max(36px, calc((100% - 760px) / 2)) 40px; }
 .prompt { font-size: 21px; font-weight: 600; line-height: 1.4; margin: 0 0 16px; }
 .part { margin-bottom: 18px; }
-.context { font-family: var(--serif); font-size: 21px; line-height: 1.65; background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 0 0 16px; }
+.context { font-family: var(--c-font-reading); font-size: 21px; line-height: 1.65; background: var(--c-paper); border: 1px solid var(--c-line); border-radius: 10px; padding: 14px 18px; margin: 0 0 16px; }
 .context b { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-.hint { color: var(--muted); font-size: 16px; margin: -8px 0 14px; }
+.hint { color: var(--c-muted); font-size: 16px; margin: -8px 0 14px; }
 
 .opts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.opt { display: flex; align-items: flex-start; gap: 14px; width: 100%; text-align: left; padding: 12px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--sheet); font-size: 18px; line-height: 1.4; }
-.opt .l { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--muted); margin-top: -1px; }
+.opt { display: flex; align-items: flex-start; gap: 14px; width: 100%; min-height: 48px; text-align: left; padding: 12px 16px; border-radius: var(--c-radius-ctrl); border: 1px solid var(--c-line-hover); background: var(--c-surface); font-size: 18px; font-weight: 400; line-height: 1.4; }
+.opt .l { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--c-muted); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--c-muted); margin-top: -1px; }
 .opt.multi .l { border-radius: 6px; }
-.opt.sel { border-color: var(--teal); background: var(--teal-soft); }
-.opt.sel .l { background: var(--teal); border-color: var(--teal); color: #fff; }
-.opt.struck { text-decoration: line-through; color: var(--muted); }
-.opt.is-right { border-color: var(--right); background: var(--right-soft); }
-.opt.is-right .l { background: var(--right); border-color: var(--right); color: #fff; }
+.opt.sel { border-color: var(--c-ink); background: var(--c-accent-soft); box-shadow: 0 0 0 1px var(--c-ink); }
+.opt.sel .l { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
+.opt.struck { text-decoration: line-through; color: var(--c-muted); }
+.opt.is-right { border-color: var(--c-good); background: var(--c-good-soft); }
+.opt.is-right .l { background: var(--c-good); border-color: var(--c-good); color: var(--c-accent-ink); }
 
 .order { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.order li { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--sheet); font-size: 18px; }
-.order .n { font-weight: 700; color: var(--muted); width: 18px; }
+.order li { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-radius: var(--c-radius-ctrl); border: 1px solid var(--c-line-hover); background: var(--c-surface); font-size: 18px; }
+.order .n { font-weight: 700; color: var(--c-muted); width: 18px; }
 .order .t { flex: 1; }
-.order button { padding: 4px 12px; font-size: 16px; border-radius: 8px; }
-.order li.is-right { border-color: var(--right); background: var(--right-soft); }
+.order button { min-height: 44px; min-width: 44px; padding: 4px 12px; font-size: 16px; border-radius: var(--c-radius-ctrl); }
+.order li.is-right { border-color: var(--c-good); background: var(--c-good-soft); }
 
 .feedback { margin-top: 18px; }
-.fb { border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; font-size: 18px; }
-.fb.right { background: var(--right-soft); color: var(--right); font-weight: 600; }
-.fb.miss { background: var(--miss-soft); }
-.fb.miss strong { color: var(--miss); }
-.fb.do { background: var(--teal-soft); }
+.fb { border-radius: var(--c-radius-ctrl); padding: 12px 16px; margin-bottom: 10px; font-size: 18px; }
+.fb.right { background: var(--c-good-soft); color: var(--c-good); font-weight: 600; }
+.fb.miss { background: var(--c-miss-soft); }
+.fb.miss strong { color: var(--c-miss); }
+.fb.do { background: var(--c-accent-soft); }
 /* Check stays on screen: when the question is taller than the screen it rests
    on the bottom edge while the rest scrolls behind it, so a student who has
    picked an answer can always go on. */
@@ -143,14 +116,17 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--teal);
 .actions { padding-top: 22px; display: flex; gap: 12px; }
 
 /* The Test Learner's level switch: a slim row at the top, over nothing. */
-.levels { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 8px 12px 0; font-size: 14px; color: var(--muted); }
+.levels { display: flex; justify-content: flex-end; align-items: center; gap: 6px; padding: 8px 12px 0; font-size: 14px; color: var(--c-muted); }
 .levels span { padding: 0 4px; font-weight: 600; }
-.levels button { font-size: 14px; padding: 5px 10px; border-radius: 7px; }
-.levels button.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+/* The level switch shows for the test learner only, so it may sit below the 44px a student taps */
+.levels button { font-size: 14px; min-height: 32px; padding: 4px 12px; }
+.levels button.on { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
 
 @media (max-width: 760px) {
   #question { grid-template-columns: 1fr; height: auto; }
-  .passage { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 22px; }
+  .passage { border-right: 0; border-bottom: 1px solid var(--c-line); padding: 24px 22px; }
   /* The page scrolls, not the column, so Check can rest on the screen's bottom edge. */
   .side, #question.solo .side { padding: 22px; }
 }
+
+@media (prefers-reduced-motion: reduce) { button, .s, .passage p { transition: none; } }
