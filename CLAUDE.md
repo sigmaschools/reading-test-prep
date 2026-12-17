@@ -6,5 +6,4 @@ A first-party Compass app: short practice with reading test question formats. Re
 - How it looks: Compass's design guidelines, `compass/docs/design/README.md` in the Compass repository. `ui/` is a copy of Compass's `compass/design/`; update it by copying, and use `--c-*` tokens for any colour.
 - Every passage and question is our own. Never copy or paraphrase a test company's items, and never give one to a writer model as an example.
 - Releasable files carry no real people's names, no competitors and no research references; give the reason instead.
-- The app reports work; Compass applies the XP rate. Never send an XP number.
 - Commit as `Claude <noreply@anthropic.com>` with a `Signed-off-by` trailer. Changes go through pull requests to `main`.

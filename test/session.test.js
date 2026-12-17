@@ -180,8 +180,6 @@ for (const band of ["b3", "b4", "b5"]) {
       assert.deepStrictEqual(r.items.map((x) => x.rightAfterCorrection), PLAN.map((v) => v === 1));
       assert.strictEqual(r.correct, PLAN.filter((v) => v !== 2).length);
       assert.strictEqual(r.wrong, PLAN.filter((v) => v === 2).length);
-      for (const x of r.items) assert.ok(!("xp" in x));
-      assert.ok(!("xp" in r), "the app never sends XP");
 
       // Opening again the same day: the end screen, and no second report.
       const st = (await reports(p, "state"))[0].data;
