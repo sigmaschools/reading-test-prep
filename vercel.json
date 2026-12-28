@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "printf '{\"version\":\"%.7s\",\"updatedAt\":\"%s\"}' \"$VERCEL_GIT_COMMIT_SHA\" \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" | tee version.json",
+  "outputDirectory": "."
+}
