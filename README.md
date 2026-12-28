@@ -18,6 +18,8 @@ node --test test/*.test.js   # the learning logic's tests
 
 The logic is in `prep.js`, the page in `index.html`, `app.js` and `style.css`, the questions in `bank/`. `compass-app.js` is the Compass helper.
 
+Each release says which one it is: Vercel's build line in `vercel.json` writes `version.json` (the short commit and the time), which Compass's Lab shows beside the app. There is nothing to update by hand.
+
 ## Licence
 
 Apache 2.0. See [LICENSE](LICENSE).
